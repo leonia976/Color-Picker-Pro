@@ -19,7 +19,7 @@
       if (saved === "it") return true;
       if (saved === "en") return false;
     }
-    return false; // Inglese (EN) predefinito al primo avvio
+    return false;
   }
 
   let isItalian = $state(getInitialLang());
@@ -32,10 +32,10 @@
   let t = $derived(
     isItalian
       ? {
-          subtitle: "Premi Alt + C ovunque su Windows per catturare",
+          subtitle: "Premi Alt + C ovunque su Windows per catturare (ESC annulla)",
           loadImg: "🖼️ Carica Immagine",
           pickBtn: "Pick from Screen",
-          pickingBtn: "Clicca un pixel...",
+          pickingBtn: "Clicca o ESC...",
           recent: "Recenti:",
           testCode: "Testa codice:",
           testPlaceholder: "Incolla HEX, rgb(...), 11;12;209, red...",
@@ -55,10 +55,10 @@
           colAction: "Azione"
         }
       : {
-          subtitle: "Press Alt + C anywhere on Windows to pick",
+          subtitle: "Press Alt + C anywhere on Windows to pick (ESC to cancel)",
           loadImg: "🖼️ Load Image",
           pickBtn: "Pick from Screen",
-          pickingBtn: "Click a pixel...",
+          pickingBtn: "Click or ESC...",
           recent: "Recent:",
           testCode: "Test code:",
           testPlaceholder: "Paste HEX, rgb(...), 11;12;209, red...",
@@ -269,11 +269,21 @@
   async function startScreenPick() {
     if (isPicking) return;
     isPicking = true;
+    const previousHex = baseHex;
     await invoke("set_picker_cursor", { active: true });
 
     setTimeout(() => {
       const interval = setInterval(async () => {
         try {
+          const cancelled = await invoke<boolean>("is_pick_cancelled");
+          if (cancelled) {
+            clearInterval(interval);
+            isPicking = false;
+            baseHex = previousHex;
+            await invoke("set_picker_cursor", { active: false });
+            return;
+          }
+
           const [r, g, b] = await invoke<[number, number, number]>("get_pixel_at_cursor");
           baseHex = colord({ r, g, b }).toHex();
 
@@ -380,7 +390,6 @@
       </button>
     </div>
   </header>
-
 
   <div class="history-bar">
     <span class="label">{t.recent}</span>
@@ -589,12 +598,7 @@
     padding: 5px 9px; border-radius: 5px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
   }
   .lang-toggle:hover, .img-btn:hover { background: #3f3f46; }
-
-  .flag-icon {
-    border-radius: 2px;
-    box-shadow: 0 0 1px rgba(0, 0, 0, 0.6);
-    flex-shrink: 0;
-  }
+  .flag-icon { border-radius: 2px; box-shadow: 0 0 1px rgba(0, 0, 0, 0.6); flex-shrink: 0; }
 
   .pick-btn {
     display: inline-flex; align-items: center; gap: 6px;
