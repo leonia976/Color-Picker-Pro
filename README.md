@@ -1,4 +1,6 @@
 # 🎨 Color Picker Pro (v1.1.0)
+<img width="1252" height="992" alt="ColorPickerPro_BDJ9aGQM83" src="https://github.com/user-attachments/assets/d2521858-c58e-4d45-a999-b91ee00388b5" />
+
 
 Utility desktop leggera e veloce per **Windows**, sviluppata con **Tauri v2 (Rust)**, **Svelte 5** e **TypeScript**, pensata per sviluppatori e designer.
 
