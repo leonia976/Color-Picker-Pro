@@ -34,7 +34,7 @@
       ? {
           subtitle: "Premi Alt + C ovunque su Windows per catturare (ESC annulla)",
           loadImg: "🖼️ Carica Immagine",
-          pickBtn: "Pick from Screen",
+          pickBtn: "Seleziona dallo schermo",
           pickingBtn: "Clicca o ESC...",
           recent: "Recenti:",
           testCode: "Testa codice:",
