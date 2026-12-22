@@ -72,11 +72,22 @@ npm run tauri dev
 
 ## 📦 Creazione dell'Eseguibile Finale (`ColorPickerPro.exe`)
 
-Per compilare l'applicazione stand-alone e l'installer per Windows:
+Per compilare l'applicazione stand-alone e gli installer per Windows:
 
+### Solo eseguibile (stand-alone)
+Genera unicamente il file `ColorPickerPro.exe` senza creare i pacchetti di installazione:
+```bash
+npm run tauri build -- --no-bundle
+```
+> **Output:** `src-tauri/target/release/ColorPickerPro.exe`
+
+### Eseguibile + Installer (`setup.exe` e `.msi`)
+Compila l'applicazione completa dei relativi installer per la distribuzione:
 ```bash
 npm run tauri build
 ```
+> **Output:** `src-tauri/target/release/bundle/` (nelle sottocartelle `nsis/` e `msi/`)
+
 
 Al termine della compilazione troverai:
 * **Eseguibile portabile:** `src-tauri/target/release/ColorPickerPro.exe`
