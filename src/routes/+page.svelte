@@ -7,12 +7,77 @@
   import { colord, extend } from "colord";
   import namesPlugin from "colord/plugins/names";
   import cmykPlugin from "colord/plugins/cmyk";
-
   import lchPlugin from "colord/plugins/lch";
   import labPlugin from "colord/plugins/lab";
   import cssColorsObj from "css-color-names";
 
   extend([namesPlugin, cmykPlugin, lchPlugin, labPlugin]);
+
+  function getInitialLang(): boolean {
+    if (typeof localStorage !== "undefined") {
+      const saved = localStorage.getItem("color-picker-lang");
+      if (saved === "it") return true;
+      if (saved === "en") return false;
+    }
+    return false; // Inglese (EN) predefinito al primo avvio
+  }
+
+  let isItalian = $state(getInitialLang());
+
+  function toggleLanguage() {
+    isItalian = !isItalian;
+    localStorage.setItem("color-picker-lang", isItalian ? "it" : "en");
+  }
+
+  let t = $derived(
+    isItalian
+      ? {
+          subtitle: "Premi Alt + C ovunque su Windows per catturare",
+          loadImg: "🖼️ Carica Immagine",
+          pickBtn: "Pick from Screen",
+          pickingBtn: "Clicca un pixel...",
+          recent: "Recenti:",
+          testCode: "Testa codice:",
+          testPlaceholder: "Incolla HEX, rgb(...), 11;12;209, red...",
+          paste: "📋 Paste",
+          set: "Set",
+          imgHint: "Clicca su un punto dell'immagine per catturare il colore:",
+          closeImg: "✕ Chiudi immagine",
+          closestCss: "Nome CSS simile",
+          copy: "Copia",
+          copied: "Copiato:",
+          applied: "Colore applicato!",
+          invalid: "Formato non valido!",
+          tableTitle: "Colori Standard CSS / HTML",
+          searchPlaceholder: "Cerca per nome (es. Crimson) o codice (#FF)...",
+          colColor: "Colore",
+          colName: "Nome",
+          colAction: "Azione"
+        }
+      : {
+          subtitle: "Press Alt + C anywhere on Windows to pick",
+          loadImg: "🖼️ Load Image",
+          pickBtn: "Pick from Screen",
+          pickingBtn: "Click a pixel...",
+          recent: "Recent:",
+          testCode: "Test code:",
+          testPlaceholder: "Paste HEX, rgb(...), 11;12;209, red...",
+          paste: "📋 Paste",
+          set: "Set",
+          imgHint: "Click anywhere on the image to pick a color:",
+          closeImg: "✕ Close image",
+          closestCss: "Closest CSS Name",
+          copy: "Copy",
+          copied: "Copied:",
+          applied: "Color applied!",
+          invalid: "Invalid format!",
+          tableTitle: "Standard CSS / HTML Colors",
+          searchPlaceholder: "Search by name (e.g. Crimson) or code (#FF)...",
+          colColor: "Color",
+          colName: "Name",
+          colAction: "Action"
+        }
+  );
 
   const cssColorList = Object.entries(cssColorsObj)
     .map(([name, hex]) => ({
@@ -57,6 +122,7 @@
     const bf = (b / 255).toFixed(2);
     const af = a.toFixed(2);
     const lab = currentColor.toLab();
+    const hsv = currentColor.toHsv();
     const ansi256 = 16 + 36 * Math.round((r / 255) * 5) + 6 * Math.round((g / 255) * 5) + Math.round((b / 255) * 5);
 
     return {
@@ -93,6 +159,7 @@
       ansi_u_bg: `"\\u001b[48;2;${r};${g};${b}m"`,
       ansi_256: `"\\033[38;5;${ansi256}m"`,
       cmyk: currentColor.toCmykString(),
+      hsv: `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)`,
       lch: currentColor.toLchString(),
       lab: `lab(${lab.l}% ${lab.a} ${lab.b})`
     } as Record<string, string>;
@@ -160,10 +227,10 @@
         alpha = parsed.alpha();
       }
       addToHistory(baseHex);
-      copiedFeedback = "Colore applicato!";
+      copiedFeedback = t.applied;
       setTimeout(() => (copiedFeedback = ""), 1500);
     } else {
-      copiedFeedback = "Formato non valido!";
+      copiedFeedback = t.invalid;
       setTimeout(() => (copiedFeedback = ""), 2000);
     }
   }
@@ -192,7 +259,7 @@
   async function copyColor(text: string) {
     try {
       await writeText(text);
-      copiedFeedback = `Copiato: ${text}`;
+      copiedFeedback = `${t.copied} ${text}`;
       setTimeout(() => (copiedFeedback = ""), 2000);
     } catch (err) {
       console.error("Errore copia:", err);
@@ -280,24 +347,43 @@
   <header>
     <div>
       <h1>Color Picker Pro</h1>
-      <span class="subtitle">Premi <b>Alt + C</b> ovunque su Windows per catturare</span>
+      <span class="subtitle">{t.subtitle}</span>
     </div>
     <div class="header-actions">
+      <button class="lang-toggle" onclick={toggleLanguage} title="Switch Language">
+        {#if isItalian}
+          <svg width="16" height="11" viewBox="0 0 3 2" class="flag-icon">
+            <rect width="1" height="2" x="0" fill="#009246" />
+            <rect width="1" height="2" x="1" fill="#ffffff" />
+            <rect width="1" height="2" x="2" fill="#ce2b37" />
+          </svg>
+          <span>IT</span>
+        {:else}
+          <svg width="16" height="11" viewBox="0 0 60 30" class="flag-icon">
+            <rect width="60" height="30" fill="#012169" />
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#ffffff" stroke-width="6" />
+            <path d="M30,0 v30 M0,15 h60" stroke="#ffffff" stroke-width="10" />
+            <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
+          </svg>
+          <span>EN</span>
+        {/if}
+      </button>
       <input type="file" accept="image/*" bind:this={fileInputEl} onchange={handleImageUpload} hidden />
-      <button class="img-btn" onclick={() => fileInputEl?.click()}>🖼️ Carica Immagine</button>
+      <button class="img-btn" onclick={() => fileInputEl?.click()}>{t.loadImg}</button>
       <button class={["pick-btn", { active: isPicking }]} onclick={startScreenPick}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="m2 22 1-1h3l9-9" />
           <path d="M3 21v-3l9-9" />
           <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z" />
         </svg>
-        <span>{isPicking ? "Clicca un pixel..." : "Pick from Screen"}</span>
+        <span>{isPicking ? t.pickingBtn : t.pickBtn}</span>
       </button>
     </div>
   </header>
 
+
   <div class="history-bar">
-    <span class="label">Recenti:</span>
+    <span class="label">{t.recent}</span>
     <div class="history-list">
       {#each history as hColor}
         <button
@@ -311,25 +397,25 @@
   </div>
 
   <div class="test-bar">
-    <span class="label">Testa codice:</span>
+    <span class="label">{t.testCode}</span>
     <input
       type="text"
       bind:value={testColorInput}
       onkeydown={(e) => e.key === "Enter" && applyTestColor()}
-      placeholder="Incolla HEX, rgb(...), 11;12;209, red..."
+      placeholder={t.testPlaceholder}
     />
-    <button onclick={pasteAndTest} title="Incolla dagli appunti">📋 Paste</button>
+    <button onclick={pasteAndTest}>{t.paste}</button>
     {#if testColorInput}
-      <button onclick={clearTestInput} title="Cancella testo">✕</button>
+      <button onclick={clearTestInput}>✕</button>
     {/if}
-    <button class="set-btn" onclick={applyTestColor}>Set</button>
+    <button class="set-btn" onclick={applyTestColor}>{t.set}</button>
   </div>
 
   {#if uploadedImage}
     <div class="image-viewer">
       <div class="image-bar">
-        <span class="label">Clicca su un punto dell'immagine per catturare il colore:</span>
-        <button onclick={() => (uploadedImage = null)}>✕ Chiudi immagine</button>
+        <span class="label">{t.imgHint}</span>
+        <button onclick={() => (uploadedImage = null)}>{t.closeImg}</button>
       </div>
       <canvas
         bind:this={canvasEl}
@@ -370,34 +456,34 @@
 
     <div class="formats-list">
       <div class="format-row">
-        <span class="label">Nome CSS simile</span>
+        <span class="label">{t.closestCss}</span>
         <code>{closestCssName}</code>
-        <button onclick={() => copyColor(closestCssName)}>Copia</button>
+        <button onclick={() => copyColor(closestCssName)}>{t.copy}</button>
       </div>
       <div class="format-row">
         <span class="label">HEX</span>
         <code>{hexString}</code>
-        <button onclick={() => copyColor(hexString)}>Copia</button>
+        <button onclick={() => copyColor(hexString)}>{t.copy}</button>
       </div>
       <div class="format-row">
         <span class="label">RGBA</span>
         <code>{rgbaString}</code>
-        <button onclick={() => copyColor(rgbaString)}>Copia</button>
+        <button onclick={() => copyColor(rgbaString)}>{t.copy}</button>
       </div>
       <div class="format-row">
         <span class="label">RGB</span>
         <code>{rgbString}</code>
-        <button onclick={() => copyColor(rgbString)}>Copia</button>
+        <button onclick={() => copyColor(rgbString)}>{t.copy}</button>
       </div>
       <div class="format-row">
         <span class="label">HSL</span>
         <code>{hslString}</code>
-        <button onclick={() => copyColor(hslString)}>Copia</button>
+        <button onclick={() => copyColor(hslString)}>{t.copy}</button>
       </div>
       <div class="format-row">
         <span class="label">HTML / CSS</span>
         <code>color: {hexString};</code>
-        <button onclick={() => copyColor(`color: ${hexString};`)}>Copia</button>
+        <button onclick={() => copyColor(`color: ${hexString};`)}>{t.copy}</button>
       </div>
       <div class="format-row">
         <select class="lang-select" bind:value={selectedLang}>
@@ -439,26 +525,26 @@
           <option value="lab">CIE LAB</option>
         </select>
         <code>{codeFormats[selectedLang]}</code>
-        <button onclick={() => copyColor(codeFormats[selectedLang])}>Copia</button>
+        <button onclick={() => copyColor(codeFormats[selectedLang])}>{t.copy}</button>
       </div>
     </div>
   </section>
 
   <section class="table-section">
     <div class="table-header">
-      <h2>Colori Standard CSS / HTML ({cssColorList.length})</h2>
-      <input type="text" placeholder="Cerca per nome (es. Crimson) o codice (#FF)..." bind:value={searchQuery} />
+      <h2>{t.tableTitle} ({cssColorList.length})</h2>
+      <input type="text" placeholder={t.searchPlaceholder} bind:value={searchQuery} />
     </div>
 
     <div class="table-wrapper">
       <table>
         <thead>
           <tr>
-            <th>Colore</th>
-            <th>Nome</th>
+            <th>{t.colColor}</th>
+            <th>{t.colName}</th>
             <th>HEX</th>
             <th>RGB</th>
-            <th>Azione</th>
+            <th>{t.colAction}</th>
           </tr>
         </thead>
         <tbody>
@@ -469,7 +555,7 @@
               <td><code>{item.hex.toUpperCase()}</code></td>
               <td><code>{colord(item.hex).toRgbString()}</code></td>
               <td>
-                <button class="mini-btn" onclick={(e) => { e.stopPropagation(); selectPreset(item.hex); }}>Copia</button>
+                <button class="mini-btn" onclick={(e) => { e.stopPropagation(); selectPreset(item.hex); }}>{t.copy}</button>
               </td>
             </tr>
           {/each}
@@ -479,6 +565,8 @@
   </section>
 </main>
 <style>
+  :global(:root) { color-scheme: dark; }
+
   :global(html, body) {
     margin: 0; padding: 0; height: 100%; overflow: hidden;
     font-family: "Segoe UI", system-ui, sans-serif;
@@ -493,13 +581,20 @@
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-shrink: 0; }
   h1 { font-size: 1.15rem; margin: 0; }
   .subtitle { font-size: 0.78rem; color: #a1a1aa; }
-  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .header-actions { display: flex; gap: 6px; align-items: center; }
 
-  .img-btn {
+  .lang-toggle, .img-btn {
+    display: inline-flex; align-items: center; gap: 6px;
     background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46;
-    padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    padding: 5px 9px; border-radius: 5px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
   }
-  .img-btn:hover { background: #3f3f46; }
+  .lang-toggle:hover, .img-btn:hover { background: #3f3f46; }
+
+  .flag-icon {
+    border-radius: 2px;
+    box-shadow: 0 0 1px rgba(0, 0, 0, 0.6);
+    flex-shrink: 0;
+  }
 
   .pick-btn {
     display: inline-flex; align-items: center; gap: 6px;
@@ -568,6 +663,7 @@
   .ch-g { color: #4ade80; font-weight: 600; }
   .ch-b { color: #60a5fa; font-weight: 600; }
 
+  .formats-list { display: flex; flex-direction: column; gap: 4px; }
   .format-row {
     display: grid; grid-template-columns: 195px 1fr auto; align-items: center; gap: 8px;
     background: #141417; padding: 4px 4px 4px 10px; border-radius: 4px; border: 1px solid #27272a;
@@ -577,9 +673,7 @@
     background: transparent; color: #e4e4e7; border: none; outline: none;
     font-size: 0.78rem; padding: 0; margin-left: -3px; width: 190px; cursor: pointer;
   }
-  .lang-select option {
-    background: #1e1e22; color: #e4e4e7;
-  }
+  .lang-select option { background: #1e1e22; color: #e4e4e7; }
   code { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.82rem; color: #f4f4f5; }
 
   button {
@@ -600,6 +694,11 @@
   }
 
   .table-wrapper { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid #27272a; border-radius: 5px; }
+  .table-wrapper::-webkit-scrollbar { width: 8px; height: 8px; }
+  .table-wrapper::-webkit-scrollbar-track { background: #141417; border-radius: 4px; }
+  .table-wrapper::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+  .table-wrapper::-webkit-scrollbar-thumb:hover { background: #52525b; }
+
   table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
   th { position: sticky; top: 0; background: #18181b; padding: 5px 8px; color: #a1a1aa; border-bottom: 1px solid #27272a; z-index: 1; font-size: 11px; }
   td { padding: 3px 8px; border-bottom: 1px solid #27272a; font-size: 11px; }
@@ -609,7 +708,7 @@
   tbody tr:hover { background: #27272a; }
 
   .swatch {
-    display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+    display: inline-block; width: 13px; height: 13px; border-radius: 3px;
     border: 1px solid rgba(255,255,255,0.2); vertical-align: middle;
   }
 
@@ -620,29 +719,4 @@
   }
 
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
-    /* Forza i controlli nativi del browser (tendina select e scrollbar) al tema scuro */
-  :global(:root) {
-    color-scheme: dark;
-  }
-
-  /* Personalizzazione della scrollbar scura per la tabella */
-  .table-wrapper::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  .table-wrapper::-webkit-scrollbar-track {
-    background: #141417;
-    border-radius: 4px;
-  }
-
-  .table-wrapper::-webkit-scrollbar-thumb {
-    background: #3f3f46;
-    border-radius: 4px;
-  }
-
-  .table-wrapper::-webkit-scrollbar-thumb:hover {
-    background: #52525b;
-  }
-
 </style>
