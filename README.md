@@ -1,4 +1,4 @@
-<sup> 🟢 repo update (il cursore di Pick from screen rimaneva attivo alla chiusura della gui, inserito anche ESC per toglierlo) tradotto in ita <ins>Pick from screen</ins> </sup>
+<sup> 🟢 repo update (il cursore del bottone <ins>Pick from screen</ins>, rimaneva attivo alla chiusura della gui, inserito anche ESC per toglierlo) tradotto in ita <ins>Pick from screen</ins> </sup>
 
 # 🎨 Color Picker Pro (v1.1.0)
 <img width="1252" height="992" alt="ColorPickerPro_BDJ9aGQM83" src="https://github.com/user-attachments/assets/d2521858-c58e-4d45-a999-b91ee00388b5" />
