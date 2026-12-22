@@ -4,7 +4,7 @@
 
 Utility desktop leggera e veloce per **Windows**, sviluppata con **Tauri v2 (Rust)**, **Svelte 5** e **TypeScript**, pensata per sviluppatori e designer.
 
-Permette di campionare colori da qualsiasi punto dello schermo, estrarre tinte da immagini, testare codici colore al volo e copiare istantaneamente moltissimi **formati** per programmazione, terminali ANSI, web e stampa.
+Permette di campionare colori da qualsiasi punto dello schermo, estrarre tinte da immagini, testare codici colore al volo e copiare istantaneamente.
 
 ---
 
