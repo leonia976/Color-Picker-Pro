@@ -6,6 +6,12 @@ use windows::Win32::UI::WindowsAndMessaging::{
     IDC_CROSS, IMAGE_CURSOR, LR_SHARED, OCR_NORMAL, SPIF_SENDCHANGE, SPI_SETCURSORS,
 };
 
+fn reset_windows_cursor() {
+    unsafe {
+        let _ = SystemParametersInfoW(SPI_SETCURSORS, 0, None, SPIF_SENDCHANGE);
+    }
+}
+
 #[tauri::command]
 fn set_picker_cursor(active: bool) {
     unsafe {
@@ -16,7 +22,7 @@ fn set_picker_cursor(active: bool) {
                 }
             }
         } else {
-            let _ = SystemParametersInfoW(SPI_SETCURSORS, 0, None, SPIF_SENDCHANGE);
+            reset_windows_cursor();
         }
     }
 }
@@ -51,16 +57,31 @@ fn is_left_mouse_down() -> bool {
     unsafe { (GetAsyncKeyState(0x01) as u16 & 0x8000) != 0 }
 }
 
+#[tauri::command]
+fn is_pick_cancelled() -> bool {
+    unsafe {
+        let esc = (GetAsyncKeyState(0x1B) as u16 & 0x8000) != 0;
+        let right_click = (GetAsyncKeyState(0x02) as u16 & 0x8000) != 0;
+        esc || right_click
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .on_window_event(|_window, event| {
+            if let tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed = event {
+                reset_windows_cursor();
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             set_picker_cursor,
             get_pixel_at_cursor,
-            is_left_mouse_down
+            is_left_mouse_down,
+            is_pick_cancelled
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
