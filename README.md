@@ -96,8 +96,8 @@ Al termine della compilazione troverai:
 
 Non è necessario installare Rust o Node.js per usare l'applicazione: scarica la versione già compilata dalla sezione **[Releases](https://github.com/leonia976/Color-Picker-Pro/releases/download/v1.0.0/ColorPickerPro.7z)** del repository.
 
-### Scegli la versione che preferisci:
-1. **Versione Portabile (`ColorPickerPro.exe`):**
+### Portabile 7z:
+1. **Versione Portabile (`ColorPickerPro.7z`):**
    * Non richiede installazione.
    * Scarica e estrai il file `ColorPickerPro.7z`, salvalo dove preferisci (es. sul Desktop o in una cartella utility) e avvialo con un doppio clic.
 
