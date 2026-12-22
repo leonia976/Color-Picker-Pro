@@ -91,3 +91,19 @@ Al termine della compilazione troverai:
 | **`Alt + C`** | Attiva **Pick from Screen** ovunque su Windows |
 | **`Clic Sinistro`** | Cattura e copia il colore sotto il mirino |
 | **`Invio`** | Applica il codice inserito nella barra *Testa codice* |
+
+## 📥 Download e Utilizzo (Windows)
+
+Non è necessario installare Rust o Node.js per usare l'applicazione: scarica la versione già compilata dalla sezione **[Releases](https://github.com/leonia976/Color-Picker-Pro/releases/download/v1.0.0/ColorPickerPro.7z)** del repository.
+
+### Scegli la versione che preferisci:
+1. **Versione Portabile (`ColorPickerPro.exe`):**
+   * Non richiede installazione.
+   * Scarica e estrai il file `ColorPickerPro.7z`, salvalo dove preferisci (es. sul Desktop o in una cartella utility) e avvialo con un doppio clic.
+
+### Requisiti di sistema
+* **Sistema Operativo:** Windows 10 (versione 1809 o successiva) o Windows 11 (64-bit).
+* **Runtime:** Microsoft Edge WebView2 (già preinstallato di serie su Windows 10/11).
+
+> **Nota su Windows SmartScreen:** Trattandosi di un eseguibile compilato indipendentemente senza firma digitale a pagamento, al primo avvio Windows Defender SmartScreen potrebbe mostrare un avviso. Clicca su **"Ulteriori informazioni"** e poi su **"Esegui comunque"**.
+
